@@ -1,0 +1,27 @@
+services:
+  octobrowser:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: octobrowser-service
+    restart: unless-stopped
+    env_file:
+      - ./app/.env
+    ports:
+      - "8139:8139"
+    network_mode: "host"
+    volumes:
+      - ./app/log.txt:/app/app/log.txt
+      - ./data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8139/health', timeout=5.0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
